@@ -2,6 +2,8 @@ const express = require('express');
 const { withTransaction } = require('../../db/database');
 const { requireAuth, requireRole, HttpError } = require('../middleware/auth');
 const { logAudit } = require('../services/audit');
+const { getSettingsMap } = require('../services/settings');
+const { sendEmailAlert } = require('../services/mailer');
 
 function classifyStockStatus(qty, reorderLevel) {
   if (qty <= 0) return 'out_of_stock';
@@ -84,15 +86,17 @@ function createInventoryRouter(db) {
 
       if (rawItems.length === 0) throw HttpError(400, 'Add at least one product to receive');
 
-      const merged = new Map();
+      const batchEntries = [];
       for (const entry of rawItems) {
         const productId = Number(entry?.product_id);
         const qty = Number(entry?.quantity);
+        const batchNumber = String(entry?.batch_number || '').trim();
+        const expiryDate = String(entry?.expiry_date || '').trim() || null;
         if (!Number.isInteger(productId)) throw HttpError(400, 'Invalid product in delivery items');
         if (!Number.isInteger(qty) || qty <= 0) {
           throw HttpError(400, 'Received quantity must be a positive whole number');
         }
-        merged.set(productId, (merged.get(productId) || 0) + qty);
+        batchEntries.push({ productId, qty, batchNumber, expiryDate });
       }
 
       const now = new Date().toISOString();
@@ -120,8 +124,13 @@ function createInventoryRouter(db) {
           ) VALUES (?, ?, 'receive', ?, ?, ?, ?, ?, ?, ?)
         `);
 
+        const insertBatch = db.prepare(`
+          INSERT INTO product_batches (product_id, batch_number, expiry_date, quantity_remaining, received_at, created_by)
+          VALUES (?, ?, ?, ?, ?, ?)
+        `);
+
         const movements = [];
-        for (const [productId, qty] of merged.entries()) {
+        for (const { productId, qty, batchNumber, expiryDate } of batchEntries) {
           const prod = selectProduct.get(productId);
           if (!prod) throw HttpError(404, `Product ID ${productId} not found`);
 
@@ -129,6 +138,10 @@ function createInventoryRouter(db) {
           const prevQty = prod.quantity_available;
           const newQty = prevQty + qty;
           updateInv.run(newQty, now, productId);
+
+          if (expiryDate || batchNumber) {
+            insertBatch.run(productId, batchNumber || reference, expiryDate, qty, now, req.user.id);
+          }
 
           const movInfo = insertMov.run(
             productId,
@@ -289,6 +302,104 @@ function createInventoryRouter(db) {
       `).all(...params);
 
       return res.json({ movements });
+    } catch (err) {
+      return next(err);
+    }
+  });
+
+  function getExpiringBatchesList(days) {
+    const today = new Date().toISOString().slice(0, 10);
+    const cutoffDate = new Date();
+    cutoffDate.setDate(cutoffDate.getDate() + days);
+    const cutoff = cutoffDate.toISOString().slice(0, 10);
+
+    return db.prepare(`
+      SELECT pb.*, p.name AS product_name, p.sku, p.unit, c.name AS category_name
+      FROM product_batches pb
+      JOIN products p ON p.id = pb.product_id
+      JOIN categories c ON c.id = p.category_id
+      WHERE pb.quantity_remaining > 0 AND pb.expiry_date IS NOT NULL
+      ORDER BY pb.expiry_date ASC, pb.id ASC
+    `).all().map((b) => {
+      let expiry_status = 'ok';
+      if (b.expiry_date < today) expiry_status = 'expired';
+      else if (b.expiry_date <= cutoff) expiry_status = 'expiring_soon';
+      return { ...b, expiry_status };
+    });
+  }
+
+  router.get('/expiring', auth, canAccess, (req, res, next) => {
+    try {
+      const settings = getSettingsMap(db);
+      const days = req.query.days !== undefined ? Number(req.query.days) : settings.expiry_alert_days;
+      const alertDays = Number.isFinite(days) && days >= 0 ? days : 7;
+      const batches = getExpiringBatchesList(alertDays);
+      return res.json({ batches, alert_days: alertDays });
+    } catch (err) {
+      return next(err);
+    }
+  });
+
+  router.post('/send-expiry-alerts', auth, canAccess, async (req, res, next) => {
+    try {
+      const settings = getSettingsMap(db);
+      const recipientEmail = String(req.body?.recipient_email || settings.alert_recipient_email || '').trim();
+      if (!recipientEmail || !recipientEmail.includes('@')) {
+        throw HttpError(400, 'Please configure a valid alert recipient email address');
+      }
+
+      const batches = getExpiringBatchesList(settings.expiry_alert_days)
+        .filter((b) => b.expiry_status === 'expired' || b.expiry_status === 'expiring_soon');
+
+      if (batches.length === 0) {
+        return res.json({
+          message: `No expired or expiring products found within ${settings.expiry_alert_days} days.`,
+          count: 0
+        });
+      }
+
+      const lines = batches.map((b) => {
+        const tag = b.expiry_status === 'expired' ? '[EXPIRED]' : '[EXPIRING SOON]';
+        return `- ${tag} ${b.product_name} (${b.sku}) | Batch: ${b.batch_number || 'N/A'} | Qty: ${b.quantity_remaining} ${b.unit} | Expiry: ${b.expiry_date}`;
+      });
+
+      const subject = `[${settings.store_name}] Stock Expiry Alert (${batches.length} batch${batches.length === 1 ? '' : 'es'})`;
+      const body = [
+        `Hello,`,
+        ``,
+        `The following stock batches at ${settings.store_name} are expired or expiring within ${settings.expiry_alert_days} days:`,
+        ``,
+        ...lines,
+        ``,
+        `Triggered by: ${req.user.full_name} (${req.user.role_display_name})`
+      ].join('\n');
+
+      const alert = await sendEmailAlert(db, { recipientEmail, subject, body });
+
+      logAudit(db, {
+        userId: req.user.id,
+        action: 'EXPIRY_ALERT_SENT',
+        entityType: 'inventory',
+        entityId: String(alert.id),
+        details: `Expiry alert (${alert.status}) to ${recipientEmail} covering ${batches.length} batch(es)`
+      });
+
+      return res.status(201).json({
+        message: alert.status === 'sent'
+          ? `Expiry alert email sent to ${recipientEmail}`
+          : `Expiry alert logged for ${recipientEmail} (${alert.error_message})`,
+        count: batches.length,
+        alert
+      });
+    } catch (err) {
+      return next(err);
+    }
+  });
+
+  router.get('/email-alerts', auth, canAccess, (req, res, next) => {
+    try {
+      const alerts = db.prepare('SELECT * FROM email_alerts ORDER BY id DESC LIMIT 50').all();
+      return res.json({ alerts });
     } catch (err) {
       return next(err);
     }

@@ -1,23 +1,23 @@
 :root {
-  --mf-primary: #176B4D;
-  --mf-primary-dark: #124B38;
-  --mf-primary-soft: #E8F3EE;
-  --mf-accent: #B7D96B;
-  --mf-bg: #F5F7F5;
+  --mf-primary: #0E6E6A;
+  --mf-primary-dark: #0A4F4C;
+  --mf-primary-soft: #E4F5F6;
+  --mf-accent: #B7E4E8;
+  --mf-bg: #F3FAFA;
   --mf-surface: #FFFFFF;
-  --mf-text: #1F2933;
-  --mf-text-muted: #667085;
-  --mf-border: #E3E8E5;
-  --mf-success: #23865B;
+  --mf-text: #0B1417;
+  --mf-text-muted: #526366;
+  --mf-border: #D8ECEE;
+  --mf-success: #0E6E6A;
   --mf-warning: #D99121;
   --mf-danger: #C74646;
-  --mf-info: #3978B7;
+  --mf-info: #2B6CB0;
 
-  --bs-primary: #176B4D;
-  --bs-primary-rgb: 23, 107, 77;
-  --bs-body-bg: #F5F7F5;
-  --bs-body-color: #1F2933;
-  --bs-border-color: #E3E8E5;
+  --bs-primary: #0E6E6A;
+  --bs-primary-rgb: 14, 110, 106;
+  --bs-body-bg: #F3FAFA;
+  --bs-body-color: #0B1417;
+  --bs-border-color: #D8ECEE;
   --bs-font-sans-serif: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
 }
 

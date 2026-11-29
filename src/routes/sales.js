@@ -202,6 +202,14 @@ function createSalesRouter(db) {
           ) VALUES (?, NULL, 'sale', ?, ?, ?, 'POS sale deduction', ?, ?, ?)
         `);
 
+        const selectBatches = db.prepare(`
+          SELECT id, quantity_remaining
+          FROM product_batches
+          WHERE product_id = ? AND quantity_remaining > 0
+          ORDER BY CASE WHEN expiry_date IS NULL THEN 1 ELSE 0 END ASC, expiry_date ASC, id ASC
+        `);
+        const updateBatch = db.prepare('UPDATE product_batches SET quantity_remaining = ? WHERE id = ?');
+
         for (const line of preparedLines) {
           insertItem.run(
             saleId,
@@ -222,6 +230,16 @@ function createSalesRouter(db) {
             req.user.id,
             now
           );
+
+          // FEFO: Deduct sold quantity from earliest-expiring batches first
+          let remainingToDeduct = line.qty;
+          const batches = selectBatches.all(line.productId);
+          for (const batch of batches) {
+            if (remainingToDeduct <= 0) break;
+            const take = Math.min(remainingToDeduct, batch.quantity_remaining);
+            updateBatch.run(batch.quantity_remaining - take, batch.id);
+            remainingToDeduct -= take;
+          }
         }
 
         logAudit(db, {

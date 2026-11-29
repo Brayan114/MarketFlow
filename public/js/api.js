@@ -7,7 +7,7 @@ window.MarketFlow = window.MarketFlow || {};
       store_name: 'MarketFlow Supermarket',
       store_address: '',
       store_phone: '',
-      currency_symbol: '$',
+      currency_symbol: '₦',
       tax_enabled: true,
       tax_rate: 7.5,
       receipt_footer: '',
@@ -31,7 +31,7 @@ window.MarketFlow = window.MarketFlow || {};
   };
 
   MF.formatMoney = function (amount) {
-    const sym = MF.state.settings?.currency_symbol || '$';
+    const sym = MF.state.settings?.currency_symbol || '₦';
     const num = Number(amount || 0);
     return `${sym}${num.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   };

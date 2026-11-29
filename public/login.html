@@ -1,131 +1,121 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Sign In — MarketFlow Supermarket Management System</title>
-  <link rel="stylesheet" href="/vendor/bootstrap/css/bootstrap.min.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MarketFlow | Staff Login</title>
   <link rel="stylesheet" href="/vendor/bootstrap-icons/bootstrap-icons.min.css">
-  <link rel="stylesheet" href="/css/styles.css">
+  <style>
+    :root {
+      --white: #FFFFFF;
+      --foam: #F3FAFA;
+      --sky: #B7E4E8;
+      --sky-soft: #E4F5F6;
+      --teal: #0E6E6A;
+      --teal-deep: #0A4F4C;
+      --ink: #0B1417;
+      --ink-soft: #1C2A2C;
+      --ease: cubic-bezier(.4, 0, .2, 1);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(183, 228, 232, 0.45), transparent 50%),
+        var(--foam);
+      color: var(--ink);
+      padding: 1.5rem;
+    }
+    .login-card {
+      width: min(94vw, 420px);
+      background: var(--white);
+      padding: 2rem;
+      border-radius: 18px;
+      border: 1px solid rgba(14, 110, 106, 0.16);
+      box-shadow: 0 14px 40px rgba(11, 20, 23, 0.08);
+    }
+    .brand {
+      display: flex; align-items: center; gap: 0.7rem; margin-bottom: 1.4rem;
+    }
+    .brand-mark {
+      width: 40px; height: 40px; border-radius: 10px;
+      background: var(--teal); color: var(--white);
+      display: grid; place-items: center; font-size: 1.2rem;
+    }
+    .brand h1 {
+      margin: 0; font-size: 1.25rem; font-family: 'Space Grotesk', 'Segoe UI', sans-serif;
+    }
+    .brand p { margin: 0; font-size: 0.82rem; color: var(--ink-soft); }
+
+    .error-box {
+      background: #FBEAEA; color: #962A2A; border: 1px solid #F3C4C4;
+      border-radius: 10px; padding: 0.65rem 0.85rem; font-size: 0.88rem;
+      margin-bottom: 1rem; display: none;
+    }
+    .error-box.show { display: block; }
+
+    form { display: grid; gap: 0.95rem; }
+    label {
+      display: grid; gap: 0.35rem; font-size: 0.9rem; font-weight: 600;
+    }
+    input {
+      width: 100%; padding: 0.82rem 0.95rem;
+      border: 1px solid var(--sky); border-radius: 10px;
+      font-size: 0.96rem; background: var(--white); color: var(--ink);
+    }
+    input:focus {
+      outline: 2px solid var(--teal); outline-offset: 2px; border-color: var(--teal);
+    }
+    button[type="submit"] {
+      width: 100%; border: 0; border-radius: 999px;
+      padding: 0.9rem 1rem; background: var(--teal); color: var(--white);
+      font-weight: 700; font-size: 0.96rem; cursor: pointer;
+      transition: transform 0.2s var(--ease), background 0.2s var(--ease);
+    }
+    button[type="submit"]:hover:not(:disabled) {
+      background: var(--teal-deep); transform: translateY(-1px);
+    }
+    button[type="submit"]:disabled { opacity: 0.7; cursor: wait; }
+    .links {
+      margin-top: 1rem; text-align: center; font-size: 0.9rem;
+      display: grid; gap: 0.45rem;
+    }
+    a { color: var(--teal); text-decoration: none; font-weight: 600; }
+    a:hover { text-decoration: underline; }
+  </style>
 </head>
 <body>
-  <div class="login-wrapper">
-    <div class="login-shell">
-      <div class="mf-card p-4 p-md-4 mb-3">
-        <div class="d-flex align-items-center gap-3 mb-4">
-          <div class="sidebar-logo-mark" style="background-color: var(--mf-primary); color: #fff;">
-            <i class="bi bi-cart-check-fill"></i>
-          </div>
-          <div>
-            <h1 class="h4 mb-0">MarketFlow</h1>
-            <p class="text-muted mb-0" style="font-size: 13px;">Automated Supermarket Management &amp; POS</p>
-          </div>
-        </div>
-
-        <div id="loginError" class="alert alert-danger d-none py-2 px-3" role="alert"></div>
-
-        <form id="loginForm" novalidate>
-          <div class="mb-3">
-            <label for="emailInput" class="form-label fw-semibold">Staff Email</label>
-            <input
-              type="email"
-              class="form-control"
-              id="emailInput"
-              name="email"
-              placeholder="e.g. cashier@marketflow.local"
-              required
-              autocomplete="username"
-            >
-          </div>
-
-          <div class="mb-3">
-            <label for="passwordInput" class="form-label fw-semibold">Password</label>
-            <div class="input-group">
-              <input
-                type="password"
-                class="form-control"
-                id="passwordInput"
-                name="password"
-                placeholder="Enter your password"
-                required
-                autocomplete="current-password"
-              >
-              <button
-                class="btn btn-outline-secondary"
-                type="button"
-                id="togglePasswordBtn"
-                aria-label="Show or hide password"
-              >
-                <i class="bi bi-eye"></i>
-              </button>
-            </div>
-          </div>
-
-          <button type="submit" id="loginSubmitBtn" class="btn btn-primary w-100 mt-2">
-            <span id="loginSpinner" class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
-            <span id="loginBtnText">Sign In</span>
-          </button>
-        </form>
-
-        <p class="text-muted mt-3 mb-0" style="font-size: 12px;">
-          <i class="bi bi-shield-lock me-1"></i>
-          Staff accounts are provisioned by the System Administrator or Store Manager.
-        </p>
+  <div class="login-card">
+    <div class="brand">
+      <div class="brand-mark"><i class="bi bi-cart-check-fill"></i></div>
+      <div>
+        <h1>MarketFlow</h1>
+        <p>Staff Portal Sign In</p>
       </div>
+    </div>
 
-      <div class="mf-card p-3">
-        <div class="d-flex align-items-center justify-content-between mb-2">
-          <span class="fw-semibold" style="font-size: 13px;">
-            <i class="bi bi-person-badge me-1 text-success"></i>Demo Accounts (Click Fill to Test Roles)
-          </span>
-        </div>
-        <div class="table-responsive">
-          <table class="table table-sm mb-0" style="font-size: 12px;">
-            <thead>
-              <tr class="text-muted">
-                <th>Role</th>
-                <th>Email</th>
-                <th>Password</th>
-                <th class="text-end">Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><span class="fw-semibold">Admin</span></td>
-                <td><code>admin@marketflow.local</code></td>
-                <td><code>admin123</code></td>
-                <td class="text-end">
-                  <button type="button" class="btn btn-sm btn-outline-primary py-0 px-2 quick-fill-btn" data-email="admin@marketflow.local" data-pass="admin123">Fill</button>
-                </td>
-              </tr>
-              <tr>
-                <td><span class="fw-semibold">Manager</span></td>
-                <td><code>manager@marketflow.local</code></td>
-                <td><code>manager123</code></td>
-                <td class="text-end">
-                  <button type="button" class="btn btn-sm btn-outline-primary py-0 px-2 quick-fill-btn" data-email="manager@marketflow.local" data-pass="manager123">Fill</button>
-                </td>
-              </tr>
-              <tr>
-                <td><span class="fw-semibold">Cashier</span></td>
-                <td><code>cashier@marketflow.local</code></td>
-                <td><code>cashier123</code></td>
-                <td class="text-end">
-                  <button type="button" class="btn btn-sm btn-outline-primary py-0 px-2 quick-fill-btn" data-email="cashier@marketflow.local" data-pass="cashier123">Fill</button>
-                </td>
-              </tr>
-              <tr>
-                <td><span class="fw-semibold">Inventory</span></td>
-                <td><code>inventory@marketflow.local</code></td>
-                <td><code>inventory123</code></td>
-                <td class="text-end">
-                  <button type="button" class="btn btn-sm btn-outline-primary py-0 px-2 quick-fill-btn" data-email="inventory@marketflow.local" data-pass="inventory123">Fill</button>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
+    <div id="loginError" class="error-box" role="alert"></div>
+
+    <form id="loginForm" novalidate>
+      <label>
+        Staff Email
+        <input type="email" id="emailInput" name="email" placeholder="you@marketflow.local" required autocomplete="username" />
+      </label>
+      <label>
+        Password
+        <input type="password" id="passwordInput" name="password" placeholder="Enter your password" required autocomplete="current-password" />
+      </label>
+      <button type="submit" id="loginSubmitBtn">Sign In</button>
+    </form>
+
+    <div class="links">
+      <div>Don't have a staff account? <a href="/signup.html">Create Account</a></div>
+      <div><a href="/">&larr; Back to Storefront</a></div>
     </div>
   </div>
 
@@ -134,7 +124,7 @@
       try {
         const res = await fetch('/api/auth/me');
         if (res.ok) {
-          window.location.replace('/');
+          window.location.replace('/app.html');
           return;
         }
       } catch (_) {}
@@ -144,40 +134,21 @@
       const passwordInput = document.getElementById('passwordInput');
       const errorBox = document.getElementById('loginError');
       const submitBtn = document.getElementById('loginSubmitBtn');
-      const spinner = document.getElementById('loginSpinner');
-      const btnText = document.getElementById('loginBtnText');
-      const togglePasswordBtn = document.getElementById('togglePasswordBtn');
-
-      togglePasswordBtn.addEventListener('click', () => {
-        const isPwd = passwordInput.type === 'password';
-        passwordInput.type = isPwd ? 'text' : 'password';
-        togglePasswordBtn.innerHTML = isPwd ? '<i class="bi bi-eye-slash"></i>' : '<i class="bi bi-eye"></i>';
-      });
-
-      document.querySelectorAll('.quick-fill-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          emailInput.value = btn.dataset.email;
-          passwordInput.value = btn.dataset.pass;
-          errorBox.classList.add('d-none');
-          submitBtn.focus();
-        });
-      });
 
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
-        errorBox.classList.add('d-none');
+        errorBox.classList.remove('show');
 
         const email = emailInput.value.trim();
         const password = passwordInput.value;
         if (!email || !password) {
-          errorBox.textContent = 'Please enter both your staff email and password.';
-          errorBox.classList.remove('d-none');
+          errorBox.textContent = 'Please enter both your email and password.';
+          errorBox.classList.add('show');
           return;
         }
 
         submitBtn.disabled = true;
-        spinner.classList.remove('d-none');
-        btnText.textContent = 'Signing in...';
+        submitBtn.textContent = 'Signing in...';
 
         try {
           const res = await fetch('/api/auth/login', {
@@ -189,13 +160,12 @@
           if (!res.ok) {
             throw new Error(data.error || 'Sign in failed');
           }
-          window.location.href = '/';
+          window.location.href = '/app.html';
         } catch (err) {
           errorBox.textContent = err.message;
-          errorBox.classList.remove('d-none');
+          errorBox.classList.add('show');
           submitBtn.disabled = false;
-          spinner.classList.add('d-none');
-          btnText.textContent = 'Sign In';
+          submitBtn.textContent = 'Sign In';
         }
       });
     })();

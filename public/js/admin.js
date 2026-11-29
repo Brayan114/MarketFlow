@@ -130,16 +130,23 @@ window.MarketFlow = window.MarketFlow || {};
                     <td>
                       ${u.status === 'active'
                         ? '<span class="badge-status badge-status-success"><i class="bi bi-check-circle"></i> Active</span>'
-                        : '<span class="badge-status badge-status-muted"><i class="bi bi-slash-circle"></i> Inactive</span>'}
+                        : (u.status === 'pending'
+                          ? '<span class="badge-status badge-status-warning"><i class="bi bi-hourglass-split"></i> Pending Approval</span>'
+                          : '<span class="badge-status badge-status-muted"><i class="bi bi-slash-circle"></i> Inactive</span>')}
                     </td>
                     <td style="font-size: 12px;">${MF.formatDateTime(u.created_at)}</td>
                     <td class="text-end text-nowrap">
+                      ${u.status === 'pending' && !lockedAdmin ? `
+                        <button type="button" class="btn btn-sm btn-primary approve-user-btn" data-id="${u.id}" data-name="${MF.escapeHtml(u.full_name)}">
+                          <i class="bi bi-check-lg"></i> Approve
+                        </button>
+                      ` : ''}
                       <button type="button" class="btn btn-sm btn-outline-primary edit-user-btn" data-id="${u.id}" ${lockedAdmin ? 'disabled' : ''}>
                         <i class="bi bi-pencil"></i> Edit
                       </button>
                       ${!isSelf && !lockedAdmin ? `
                         <button type="button" class="btn btn-sm btn-outline-${u.status === 'active' ? 'danger' : 'success'} toggle-user-btn" data-id="${u.id}" data-status="${u.status}" data-name="${MF.escapeHtml(u.full_name)}">
-                          ${u.status === 'active' ? 'Deactivate' : 'Activate'}
+                          ${u.status === 'active' ? 'Deactivate' : (u.status === 'pending' ? 'Reject' : 'Activate')}
                         </button>
                       ` : ''}
                     </td>
@@ -160,6 +167,21 @@ window.MarketFlow = window.MarketFlow || {};
       btn.addEventListener('click', () => {
         const target = users.find((u) => u.id === Number(btn.dataset.id));
         openUserModal(roles, target, () => renderStaffTab(tabBody));
+      });
+    });
+
+    tabBody.querySelectorAll('.approve-user-btn').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        try {
+          await MF.apiFetch(`/api/users/${btn.dataset.id}`, {
+            method: 'PATCH',
+            body: JSON.stringify({ status: 'active' })
+          });
+          MF.showToast(`Approved "${btn.dataset.name}" — they can now sign in.`);
+          renderStaffTab(tabBody);
+        } catch (err) {
+          MF.showToast(err.message, 'danger');
+        }
       });
     });
 
@@ -191,7 +213,7 @@ window.MarketFlow = window.MarketFlow || {};
     const { settings } = await MF.apiFetch('/api/settings');
     MF.state.settings = settings;
 
-    const currencies = ['$', '₦', '£', '€', '₵', 'KES '];
+    const currencies = ['₦', '$', '£', '€', '₵', 'KES '];
     tabBody.innerHTML = `
       <div class="mf-card p-3 p-md-4" style="max-width: 720px;">
         <h2 class="h6 mb-1">Store &amp; POS Configuration</h2>
@@ -236,6 +258,14 @@ window.MarketFlow = window.MarketFlow || {};
               <label class="form-label fw-semibold">Receipt Footer Message</label>
               <input type="text" class="form-control" name="receipt_footer" value="${MF.escapeHtml(settings.receipt_footer)}">
             </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Expiry Alert Window (Days)</label>
+              <input type="number" step="1" min="1" max="90" class="form-control" name="expiry_alert_days" value="${settings.expiry_alert_days ?? 7}">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Expiry Alert Recipient Email</label>
+              <input type="email" class="form-control" name="alert_recipient_email" value="${MF.escapeHtml(settings.alert_recipient_email || '')}" placeholder="manager@marketflow.local">
+            </div>
           </div>
 
           <div class="mt-4">
@@ -264,7 +294,9 @@ window.MarketFlow = window.MarketFlow || {};
             tax_rate: Number(fd.get('tax_rate')),
             max_cashier_discount_percent: Number(fd.get('max_cashier_discount_percent')),
             tax_enabled: document.getElementById('taxEnabledSwitch').checked,
-            receipt_footer: String(fd.get('receipt_footer') || '').trim()
+            receipt_footer: String(fd.get('receipt_footer') || '').trim(),
+            expiry_alert_days: Number(fd.get('expiry_alert_days') || 7),
+            alert_recipient_email: String(fd.get('alert_recipient_email') || '').trim()
           })
         });
         MF.state.settings = res.settings;

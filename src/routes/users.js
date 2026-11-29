@@ -108,8 +108,8 @@ function createUsersRouter(db) {
       if (!fullName) throw HttpError(400, 'Full name cannot be empty');
 
       const status = req.body?.status !== undefined ? String(req.body.status) : existing.status;
-      if (!['active', 'inactive'].includes(status)) {
-        throw HttpError(400, 'Status must be active or inactive');
+      if (!['active', 'inactive', 'pending'].includes(status)) {
+        throw HttpError(400, 'Status must be active, inactive, or pending');
       }
       if (targetId === req.user.id && status === 'inactive') {
         throw HttpError(400, 'You cannot deactivate your own account while signed in');

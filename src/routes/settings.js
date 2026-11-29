@@ -44,7 +44,13 @@ function createSettingsRouter(db) {
           : current.receipt_footer,
         max_cashier_discount_percent: req.body?.max_cashier_discount_percent !== undefined
           ? Number(req.body.max_cashier_discount_percent)
-          : current.max_cashier_discount_percent
+          : current.max_cashier_discount_percent,
+        expiry_alert_days: req.body?.expiry_alert_days !== undefined
+          ? Number(req.body.expiry_alert_days)
+          : current.expiry_alert_days,
+        alert_recipient_email: req.body?.alert_recipient_email !== undefined
+          ? String(req.body.alert_recipient_email).trim()
+          : current.alert_recipient_email
       };
 
       if (!nextValues.store_name) throw HttpError(400, 'Store name cannot be empty');

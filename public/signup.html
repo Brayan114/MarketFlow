@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MarketFlow | Create Staff Account</title>
+  <link rel="stylesheet" href="/vendor/bootstrap-icons/bootstrap-icons.min.css">
+  <style>
+    :root {
+      --white: #FFFFFF;
+      --foam: #F3FAFA;
+      --sky: #B7E4E8;
+      --sky-soft: #E4F5F6;
+      --teal: #0E6E6A;
+      --teal-deep: #0A4F4C;
+      --ink: #0B1417;
+      --ink-soft: #1C2A2C;
+      --ease: cubic-bezier(.4, 0, .2, 1);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 80% 20%, rgba(183, 228, 232, 0.45), transparent 50%),
+        var(--foam);
+      color: var(--ink);
+      padding: 1.5rem;
+    }
+    .signup-card {
+      width: min(94vw, 450px);
+      background: var(--white);
+      padding: 2rem;
+      border-radius: 18px;
+      border: 1px solid rgba(14, 110, 106, 0.16);
+      box-shadow: 0 14px 40px rgba(11, 20, 23, 0.08);
+    }
+    .brand {
+      display: flex; align-items: center; gap: 0.7rem; margin-bottom: 1.3rem;
+    }
+    .brand-mark {
+      width: 40px; height: 40px; border-radius: 10px;
+      background: var(--teal); color: var(--white);
+      display: grid; place-items: center; font-size: 1.2rem;
+    }
+    .brand h1 {
+      margin: 0; font-size: 1.25rem; font-family: 'Space Grotesk', 'Segoe UI', sans-serif;
+    }
+    .brand p { margin: 0; font-size: 0.82rem; color: var(--ink-soft); }
+
+    .alert-box {
+      border-radius: 10px; padding: 0.7rem 0.9rem; font-size: 0.88rem;
+      margin-bottom: 1rem; display: none;
+    }
+    .alert-box.error { background: #FBEAEA; color: #962A2A; border: 1px solid #F3C4C4; display: block; }
+    .alert-box.success { background: #E6F4ED; color: #155E3F; border: 1px solid #B6DFCA; display: block; }
+
+    form { display: grid; gap: 0.9rem; }
+    label {
+      display: grid; gap: 0.35rem; font-size: 0.9rem; font-weight: 600;
+    }
+    input, select {
+      width: 100%; padding: 0.8rem 0.95rem;
+      border: 1px solid var(--sky); border-radius: 10px;
+      font-size: 0.95rem; background: var(--white); color: var(--ink);
+    }
+    input:focus, select:focus {
+      outline: 2px solid var(--teal); outline-offset: 2px; border-color: var(--teal);
+    }
+    button[type="submit"] {
+      width: 100%; border: 0; border-radius: 999px;
+      padding: 0.9rem 1rem; background: var(--teal); color: var(--white);
+      font-weight: 700; font-size: 0.96rem; cursor: pointer;
+      transition: transform 0.2s var(--ease), background 0.2s var(--ease);
+    }
+    button[type="submit"]:hover:not(:disabled) {
+      background: var(--teal-deep); transform: translateY(-1px);
+    }
+    button[type="submit"]:disabled { opacity: 0.7; cursor: wait; }
+    .links {
+      margin-top: 1rem; text-align: center; font-size: 0.9rem;
+      display: grid; gap: 0.45rem;
+    }
+    a { color: var(--teal); text-decoration: none; font-weight: 600; }
+    a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="signup-card">
+    <div class="brand">
+      <div class="brand-mark"><i class="bi bi-person-plus-fill"></i></div>
+      <div>
+        <h1>Create Staff Account</h1>
+        <p>Requires Manager or Admin approval</p>
+      </div>
+    </div>
+
+    <div id="signupAlert" class="alert-box" role="alert"></div>
+
+    <form id="signupForm" novalidate>
+      <label>
+        Full Name
+        <input type="text" name="full_name" placeholder="e.g. Tunde Adeyemi" required />
+      </label>
+      <label>
+        Work Email
+        <input type="email" name="email" placeholder="tunde@marketflow.local" required />
+      </label>
+      <label>
+        Requested Role
+        <select name="role_name" required>
+          <option value="cashier">Cashier (POS &amp; Receipts)</option>
+          <option value="inventory_officer">Inventory Officer (Products, Stock &amp; Expiry)</option>
+          <option value="manager">Manager (Reports &amp; Oversight)</option>
+        </select>
+      </label>
+      <label>
+        Password (min 6 characters)
+        <input type="password" name="password" placeholder="Create a password" required minlength="6" />
+      </label>
+      <label>
+        Confirm Password
+        <input type="password" name="confirmPassword" placeholder="Confirm your password" required minlength="6" />
+      </label>
+      <button type="submit" id="signupBtn">Submit Registration</button>
+    </form>
+
+    <div class="links">
+      <div>Already approved? <a href="/login.html">Sign In</a></div>
+      <div><a href="/">&larr; Back to Storefront</a></div>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById('signupForm');
+    const alertBox = document.getElementById('signupAlert');
+    const btn = document.getElementById('signupBtn');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      alertBox.className = 'alert-box';
+      alertBox.textContent = '';
+
+      const fd = new FormData(form);
+      const full_name = String(fd.get('full_name') || '').trim();
+      const email = String(fd.get('email') || '').trim();
+      const role_name = String(fd.get('role_name') || 'cashier');
+      const password = String(fd.get('password') || '');
+      const confirmPassword = String(fd.get('confirmPassword') || '');
+
+      if (!full_name || !email || !password) {
+        alertBox.textContent = 'Please fill in all required fields.';
+        alertBox.className = 'alert-box error';
+        return;
+      }
+      if (password !== confirmPassword) {
+        alertBox.textContent = 'Passwords do not match.';
+        alertBox.className = 'alert-box error';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Submitting...';
+
+      try {
+        const res = await fetch('/api/auth/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ full_name, email, role_name, password })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data.error || 'Registration failed');
+        }
+        alertBox.textContent = data.message || 'Account created and pending approval.';
+        alertBox.className = 'alert-box success';
+        form.reset();
+      } catch (err) {
+        alertBox.textContent = err.message;
+        alertBox.className = 'alert-box error';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Submit Registration';
+      }
+    });
+  </script>
+</body>
+</html>

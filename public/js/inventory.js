@@ -219,6 +219,14 @@ window.MarketFlow = window.MarketFlow || {};
                 ${products.map((p) => `<option value="${p.id}">${MF.escapeHtml(p.name)} (${MF.escapeHtml(p.sku)}) — Current: ${p.quantity_available}</option>`).join('')}
               </select>
             </div>
+            <div class="row g-2 mb-2">
+              <div class="col-sm-6">
+                <input type="text" id="recBatchInput" class="form-control" placeholder="Batch # (optional)">
+              </div>
+              <div class="col-sm-6">
+                <input type="date" id="recExpiryInput" class="form-control" title="Expiry date (optional)">
+              </div>
+            </div>
             <div class="row g-2">
               <div class="col-7">
                 <input type="number" id="recQtyInput" class="form-control" min="1" step="1" placeholder="Quantity received" value="10">
@@ -267,6 +275,8 @@ window.MarketFlow = window.MarketFlow || {};
     const dateInput = document.getElementById('recDateInput');
     const notesInput = document.getElementById('recNotesInput');
     const prodSelect = document.getElementById('recProductSelect');
+    const batchInput = document.getElementById('recBatchInput');
+    const expiryInput = document.getElementById('recExpiryInput');
     const qtyInput = document.getElementById('recQtyInput');
     const addLineBtn = document.getElementById('recAddLineBtn');
     const submitBtn = document.getElementById('recSubmitBtn');
@@ -319,20 +329,19 @@ window.MarketFlow = window.MarketFlow || {};
         errBox.classList.remove('d-none');
         return;
       }
-      const existing = lines.find((l) => l.product_id === pid);
-      if (existing) {
-        existing.quantity += qty;
-      } else {
-        lines.push({
-          product_id: pid,
-          name: prod.name,
-          sku: prod.sku,
-          unit: prod.unit,
-          current: prod.quantity_available,
-          quantity: qty
-        });
-      }
+      lines.push({
+        product_id: pid,
+        name: prod.name,
+        sku: prod.sku,
+        unit: prod.unit,
+        current: prod.quantity_available,
+        quantity: qty,
+        batch_number: batchInput.value.trim(),
+        expiry_date: expiryInput.value
+      });
       prodSelect.value = '';
+      batchInput.value = '';
+      expiryInput.value = '';
       renderLines();
     });
 
@@ -352,7 +361,12 @@ window.MarketFlow = window.MarketFlow || {};
             reference: refInput.value.trim(),
             delivery_date: dateInput.value,
             notes: notesInput.value.trim(),
-            items: lines.map((l) => ({ product_id: l.product_id, quantity: l.quantity }))
+            items: lines.map((l) => ({
+              product_id: l.product_id,
+              quantity: l.quantity,
+              batch_number: l.batch_number || undefined,
+              expiry_date: l.expiry_date || undefined
+            }))
           })
         });
         MF.showToast(`Received ${res.movements.length} product(s) under ${res.reference}`);
@@ -461,6 +475,123 @@ window.MarketFlow = window.MarketFlow || {};
     await load();
   }
 
+  async function renderExpiryTab(tabBody) {
+    const [expRes, alertsRes] = await Promise.all([
+      MF.apiFetch('/api/inventory/expiring'),
+      MF.apiFetch('/api/inventory/email-alerts')
+    ]);
+    const { batches, alert_days } = expRes;
+    const { alerts } = alertsRes;
+    const defaultEmail = MF.state.settings?.alert_recipient_email || '';
+
+    tabBody.innerHTML = `
+      <div class="mf-card p-3 mb-3">
+        <div class="row g-2 align-items-end">
+          <div class="col-md-5">
+            <label class="form-label mb-1" style="font-size: 12px; font-weight: 600;">Alert Recipient Email</label>
+            <input type="email" id="expiryAlertEmailInput" class="form-control" value="${MF.escapeHtml(defaultEmail)}" placeholder="manager@marketflow.local">
+          </div>
+          <div class="col-md-4 text-muted" style="font-size: 12px;">
+            Showing batches expiring within <strong>${alert_days} days</strong> or already expired (FEFO enabled on POS).
+          </div>
+          <div class="col-md-3 d-grid">
+            <button type="button" id="sendExpiryAlertBtn" class="btn btn-primary">
+              <i class="bi bi-envelope-exclamation"></i> Send Expiry Alert Email
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="mf-card overflow-hidden mb-3">
+        <div class="p-3 px-4 border-bottom"><h2 class="h6 mb-0">Batch Expiration Tracker</h2></div>
+        <div class="table-responsive">
+          <table class="table table-mf">
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Batch #</th>
+                <th>Expiry Date</th>
+                <th>Qty Remaining</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${batches.length === 0 ? '<tr><td colspan="5" class="text-center py-4 text-muted">No expiring batches recorded.</td></tr>' : batches.map((b) => {
+                let badge = '<span class="badge-status badge-status-success">Healthy</span>';
+                if (b.expiry_status === 'expired') badge = '<span class="badge-status badge-status-danger">Expired</span>';
+                else if (b.expiry_status === 'expiring_soon') badge = '<span class="badge-status badge-status-warning">Expiring Soon</span>';
+                return `
+                  <tr>
+                    <td>
+                      <div class="fw-semibold">${MF.escapeHtml(b.product_name)}</div>
+                      <div class="text-muted" style="font-size: 12px;"><code>${MF.escapeHtml(b.sku)}</code></div>
+                    </td>
+                    <td><code>${MF.escapeHtml(b.batch_number || '—')}</code></td>
+                    <td class="fw-semibold">${MF.escapeHtml(b.expiry_date)}</td>
+                    <td>${b.quantity_remaining} ${MF.escapeHtml(b.unit)}</td>
+                    <td>${badge}</td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="mf-card overflow-hidden">
+        <div class="p-3 px-4 border-bottom"><h2 class="h6 mb-0">Email Alert History</h2></div>
+        <div class="table-responsive">
+          <table class="table table-mf">
+            <thead>
+              <tr>
+                <th>Sent At</th>
+                <th>Recipient</th>
+                <th>Subject</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${alerts.length === 0 ? '<tr><td colspan="4" class="text-center py-4 text-muted">No expiry alert emails triggered yet.</td></tr>' : alerts.map((a) => `
+                <tr>
+                  <td style="font-size: 12px;">${MF.formatDateTime(a.sent_at)}</td>
+                  <td><code>${MF.escapeHtml(a.recipient_email)}</code></td>
+                  <td>
+                    <div class="fw-semibold">${MF.escapeHtml(a.subject)}</div>
+                    ${a.error_message ? `<div class="text-muted" style="font-size: 11px;">${MF.escapeHtml(a.error_message)}</div>` : ''}
+                  </td>
+                  <td>
+                    ${a.status === 'sent'
+                      ? '<span class="badge-status badge-status-success">Sent</span>'
+                      : (a.status === 'failed'
+                        ? '<span class="badge-status badge-status-danger">Failed</span>'
+                        : '<span class="badge-status badge-status-info">Logged Offline</span>')}
+                  </td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+
+    document.getElementById('sendExpiryAlertBtn').addEventListener('click', async () => {
+      const btn = document.getElementById('sendExpiryAlertBtn');
+      const email = document.getElementById('expiryAlertEmailInput').value.trim();
+      btn.disabled = true;
+      try {
+        const res = await MF.apiFetch('/api/inventory/send-expiry-alerts', {
+          method: 'POST',
+          body: JSON.stringify({ recipient_email: email })
+        });
+        MF.showToast(res.message, 'success');
+        await renderExpiryTab(tabBody);
+      } catch (err) {
+        MF.showToast(err.message, 'danger');
+        btn.disabled = false;
+      }
+    });
+  }
+
   MF.views = MF.views || {};
   MF.views.inventory = async function (container, params = {}) {
     let activeTab = params.tab || 'overview';
@@ -475,6 +606,11 @@ window.MarketFlow = window.MarketFlow || {};
         <li class="nav-item">
           <button type="button" class="nav-link ${activeTab === 'receive' ? 'active' : ''}" data-tab="receive">
             <i class="bi bi-truck me-1"></i> Receive Stock
+          </button>
+        </li>
+        <li class="nav-item">
+          <button type="button" class="nav-link ${activeTab === 'expiry' ? 'active' : ''}" data-tab="expiry">
+            <i class="bi bi-calendar-x me-1"></i> Expiry &amp; Email Alerts
           </button>
         </li>
         <li class="nav-item">
@@ -496,6 +632,8 @@ window.MarketFlow = window.MarketFlow || {};
         await renderOverviewTab(tabContent, params.status || '');
       } else if (tabName === 'receive') {
         await renderReceiveTab(tabContent, () => switchTab('overview'));
+      } else if (tabName === 'expiry') {
+        await renderExpiryTab(tabContent);
       } else {
         await renderHistoryTab(tabContent);
       }

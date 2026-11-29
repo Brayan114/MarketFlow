@@ -254,10 +254,10 @@ window.MarketFlow = window.MarketFlow || {};
           <input type="number" step="0.01" min="${totals.grandTotal}" class="form-control mb-2" id="amountTenderedInput" value="${totals.grandTotal.toFixed(2)}">
           <div class="d-flex flex-wrap gap-2 mb-3">
             <button type="button" class="btn btn-sm btn-outline-secondary quick-cash-btn" data-mode="exact">Exact</button>
-            <button type="button" class="btn btn-sm btn-outline-secondary quick-cash-btn" data-add="5">+5</button>
-            <button type="button" class="btn btn-sm btn-outline-secondary quick-cash-btn" data-add="10">+10</button>
-            <button type="button" class="btn btn-sm btn-outline-secondary quick-cash-btn" data-add="20">+20</button>
-            <button type="button" class="btn btn-sm btn-outline-secondary quick-cash-btn" data-add="50">+50</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary quick-cash-btn" data-add="500">+500</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary quick-cash-btn" data-add="1000">+1,000</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary quick-cash-btn" data-add="2000">+2,000</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary quick-cash-btn" data-add="5000">+5,000</button>
           </div>
           <div class="d-flex justify-content-between p-2 px-3 rounded-2 bg-light border">
             <span class="fw-semibold">Change Due</span>
@@ -427,7 +427,7 @@ window.MarketFlow = window.MarketFlow || {};
                 type="search"
                 id="posSearchInput"
                 class="form-control pos-search-input"
-                placeholder="Scan barcode or search by product name / SKU (press Enter to quick-add)..."
+                placeholder="Search product by name, SKU, or optional barcode (Enter to quick-add)..."
                 autocomplete="off"
               >
             </div>

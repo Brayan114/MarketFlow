@@ -35,6 +35,30 @@ function createApp(db, expressLib = express) {
     res.json({ status: 'ok', app: 'MarketFlow' });
   });
 
+  app.get('/api/public/products', (req, res, next) => {
+    try {
+      const products = db.prepare(`
+        SELECT p.id, p.name, p.sku, p.selling_price, p.unit,
+               c.name AS category_name,
+               COALESCE(i.quantity_available, 0) AS quantity_available
+        FROM products p
+        JOIN categories c ON c.id = p.category_id
+        LEFT JOIN inventory i ON i.product_id = p.id
+        WHERE p.active = 1
+        ORDER BY p.name ASC
+      `).all();
+      const currencyRow = db.prepare("SELECT value FROM store_settings WHERE key = 'currency_symbol'").get();
+      const storeNameRow = db.prepare("SELECT value FROM store_settings WHERE key = 'store_name'").get();
+      return res.json({
+        store_name: storeNameRow?.value || 'MarketFlow Supermarket',
+        currency_symbol: currencyRow?.value || '₦',
+        products
+      });
+    } catch (err) {
+      return next(err);
+    }
+  });
+
   app.use('/api/auth', createAuthRouter(db));
   app.use('/api', createUsersRouter(db));
   app.use('/api/categories', createCategoriesRouter(db));

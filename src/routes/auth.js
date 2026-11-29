@@ -26,6 +26,10 @@ function createAuthRouter(db) {
         return res.status(401).json({ error: 'Invalid email or password' });
       }
 
+      if (row.status === 'pending') {
+        return res.status(403).json({ error: 'Your account is pending approval by a Manager or Administrator.' });
+      }
+
       if (row.status !== 'active') {
         return res.status(403).json({ error: 'Your account has been deactivated. Contact an administrator.' });
       }
@@ -69,6 +73,53 @@ function createAuthRouter(db) {
 
   router.get('/me', requireAuth(db), (req, res) => {
     return res.json({ user: req.user });
+  });
+
+  router.post('/register', (req, res, next) => {
+    try {
+      const fullName = String(req.body?.full_name || '').trim();
+      const email = String(req.body?.email || '').trim().toLowerCase();
+      const password = String(req.body?.password || '');
+      const roleName = String(req.body?.role_name || 'cashier').trim();
+
+      if (!fullName) return res.status(400).json({ error: 'Full name is required' });
+      if (!email || !email.includes('@')) return res.status(400).json({ error: 'Valid email address is required' });
+      if (password.length < 6) return res.status(400).json({ error: 'Password must be at least 6 characters' });
+
+      const allowedSelfRoles = ['cashier', 'inventory_officer', 'manager'];
+      if (!allowedSelfRoles.includes(roleName)) {
+        return res.status(400).json({ error: 'Invalid role selected for registration' });
+      }
+
+      const existing = db.prepare('SELECT id FROM users WHERE LOWER(email) = ?').get(email);
+      if (existing) {
+        return res.status(409).json({ error: 'An account with this email already exists' });
+      }
+
+      const role = db.prepare('SELECT id, display_name FROM roles WHERE name = ?').get(roleName);
+      if (!role) return res.status(400).json({ error: 'Selected role not found' });
+
+      const passwordHash = bcrypt.hashSync(password, 10);
+      const info = db.prepare(`
+        INSERT INTO users (full_name, email, password_hash, role_id, status)
+        VALUES (?, ?, ?, ?, 'pending')
+      `).run(fullName, email, passwordHash, role.id);
+
+      const newId = Number(info.lastInsertRowid);
+      logAudit(db, {
+        userId: newId,
+        action: 'USER_REGISTERED',
+        entityType: 'user',
+        entityId: newId,
+        details: `${fullName} (${email}) registered as ${role.display_name} (pending approval)`
+      });
+
+      return res.status(201).json({
+        message: 'Account created! A Manager or Administrator must approve your account before you can sign in.'
+      });
+    } catch (err) {
+      return next(err);
+    }
   });
 
   return router;

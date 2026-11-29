@@ -103,12 +103,14 @@ function seedIfEmpty(db) {
     const defaultSettings = [
       ['store_name', 'MarketFlow Supermarket'],
       ['store_address', '14 Commerce Avenue, Main District'],
-      ['store_phone', '+1 (555) 234-5678'],
-      ['currency_symbol', '$'],
+      ['store_phone', '+234 800 555 0199'],
+      ['currency_symbol', '₦'],
       ['tax_enabled', 'true'],
       ['tax_rate', '7.5'],
       ['receipt_footer', 'Thank you for shopping at MarketFlow!'],
-      ['max_cashier_discount_percent', '10']
+      ['max_cashier_discount_percent', '10'],
+      ['expiry_alert_days', '7'],
+      ['alert_recipient_email', 'inventory@marketflow.local']
     ];
     for (const [key, value] of defaultSettings) {
       insertSetting.run(key, value);
@@ -148,22 +150,22 @@ function seedIfEmpty(db) {
 
     // Define target final quantities and historical sales so ledger matches 100%
     const seedProducts = [
-      { name: 'Spring Water 750ml', sku: 'BEV-001', barcode: '8901000001', cat: 'Beverages', sell: 1.20, cost: 0.70, unit: 'bottle', reorder: 24, targetQty: 65 },
-      { name: 'Orange Juice 1L', sku: 'BEV-002', barcode: '8901000002', cat: 'Beverages', sell: 3.80, cost: 2.40, unit: 'carton', reorder: 15, targetQty: 12 },
-      { name: 'Instant Coffee Jar 200g', sku: 'BEV-003', barcode: '8901000003', cat: 'Beverages', sell: 6.50, cost: 4.20, unit: 'jar', reorder: 10, targetQty: 28 },
-      { name: 'Whole Fresh Milk 1L', sku: 'DAI-001', barcode: '8901000004', cat: 'Dairy & Eggs', sell: 2.40, cost: 1.60, unit: 'carton', reorder: 20, targetQty: 14 },
-      { name: 'Farm Fresh Eggs (12s)', sku: 'DAI-002', barcode: '8901000005', cat: 'Dairy & Eggs', sell: 4.50, cost: 3.10, unit: 'crate', reorder: 15, targetQty: 32 },
-      { name: 'Salted Butter 250g', sku: 'DAI-003', barcode: '8901000006', cat: 'Dairy & Eggs', sell: 3.60, cost: 2.30, unit: 'pack', reorder: 12, targetQty: 25 },
-      { name: 'Sliced Wheat Bread', sku: 'BAK-001', barcode: '8901000007', cat: 'Bakery & Grains', sell: 2.20, cost: 1.35, unit: 'loaf', reorder: 15, targetQty: 40 },
-      { name: 'Long Grain Rice 5kg', sku: 'BAK-002', barcode: '8901000008', cat: 'Bakery & Grains', sell: 11.50, cost: 8.40, unit: 'bag', reorder: 10, targetQty: 22 },
-      { name: 'Spaghetti Pasta 500g', sku: 'BAK-003', barcode: '8901000009', cat: 'Bakery & Grains', sell: 1.85, cost: 1.05, unit: 'pack', reorder: 20, targetQty: 54 },
-      { name: 'Red Gala Apples 1kg', sku: 'PRO-001', barcode: '8901000010', cat: 'Produce & Fresh', sell: 3.90, cost: 2.50, unit: 'bag', reorder: 12, targetQty: 18 },
-      { name: 'Fresh Tomatoes 1kg', sku: 'PRO-002', barcode: '8901000011', cat: 'Produce & Fresh', sell: 2.80, cost: 1.70, unit: 'kg', reorder: 15, targetQty: 15 },
-      { name: 'Dishwashing Liquid 750ml', sku: 'HHC-001', barcode: '8901000012', cat: 'Household & Cleaning', sell: 3.20, cost: 1.95, unit: 'bottle', reorder: 12, targetQty: 30 },
-      { name: 'Toilet Tissue (6 Rolls)', sku: 'HHC-002', barcode: '8901000013', cat: 'Household & Cleaning', sell: 5.40, cost: 3.50, unit: 'pack', reorder: 10, targetQty: 26 },
-      { name: 'Laundry Detergent 2kg', sku: 'HHC-003', barcode: '8901000014', cat: 'Household & Cleaning', sell: 7.90, cost: 5.20, unit: 'pack', reorder: 8, targetQty: 19 },
-      { name: 'Vegetable Cooking Oil 2L', sku: 'SNK-001', barcode: '8901000015', cat: 'Snacks & Pantry', sell: 6.80, cost: 4.60, unit: 'bottle', reorder: 12, targetQty: 24 },
-      { name: 'Salted Potato Crisps 150g', sku: 'SNK-002', barcode: '8901000016', cat: 'Snacks & Pantry', sell: 2.10, cost: 1.20, unit: 'bag', reorder: 18, targetQty: 48 }
+      { name: 'Spring Water 750ml', sku: 'BEV-001', barcode: '8901000001', cat: 'Beverages', sell: 350, cost: 200, unit: 'bottle', reorder: 24, targetQty: 65 },
+      { name: 'Orange Juice 1L', sku: 'BEV-002', barcode: '8901000002', cat: 'Beverages', sell: 1850, cost: 1200, unit: 'carton', reorder: 15, targetQty: 12 },
+      { name: 'Instant Coffee Jar 200g', sku: 'BEV-003', barcode: '8901000003', cat: 'Beverages', sell: 4200, cost: 2900, unit: 'jar', reorder: 10, targetQty: 28 },
+      { name: 'Whole Fresh Milk 1L', sku: 'DAI-001', barcode: '8901000004', cat: 'Dairy & Eggs', sell: 1650, cost: 1100, unit: 'carton', reorder: 20, targetQty: 14 },
+      { name: 'Farm Fresh Eggs (12s)', sku: 'DAI-002', barcode: '8901000005', cat: 'Dairy & Eggs', sell: 2400, cost: 1750, unit: 'crate', reorder: 15, targetQty: 32 },
+      { name: 'Salted Butter 250g', sku: 'DAI-003', barcode: '8901000006', cat: 'Dairy & Eggs', sell: 2100, cost: 1400, unit: 'pack', reorder: 12, targetQty: 25 },
+      { name: 'Sliced Wheat Bread', sku: 'BAK-001', barcode: '8901000007', cat: 'Bakery & Grains', sell: 1200, cost: 800, unit: 'loaf', reorder: 15, targetQty: 40 },
+      { name: 'Long Grain Rice 5kg', sku: 'BAK-002', barcode: '8901000008', cat: 'Bakery & Grains', sell: 9500, cost: 7200, unit: 'bag', reorder: 10, targetQty: 22 },
+      { name: 'Spaghetti Pasta 500g', sku: 'BAK-003', barcode: '8901000009', cat: 'Bakery & Grains', sell: 950, cost: 600, unit: 'pack', reorder: 20, targetQty: 54 },
+      { name: 'Red Gala Apples 1kg', sku: 'PRO-001', barcode: '8901000010', cat: 'Produce & Fresh', sell: 2800, cost: 1850, unit: 'bag', reorder: 12, targetQty: 18 },
+      { name: 'Fresh Tomatoes 1kg', sku: 'PRO-002', barcode: '8901000011', cat: 'Produce & Fresh', sell: 1500, cost: 950, unit: 'kg', reorder: 15, targetQty: 15 },
+      { name: 'Dishwashing Liquid 750ml', sku: 'HHC-001', barcode: '8901000012', cat: 'Household & Cleaning', sell: 1900, cost: 1200, unit: 'bottle', reorder: 12, targetQty: 30 },
+      { name: 'Toilet Tissue (6 Rolls)', sku: 'HHC-002', barcode: '8901000013', cat: 'Household & Cleaning', sell: 3200, cost: 2100, unit: 'pack', reorder: 10, targetQty: 26 },
+      { name: 'Laundry Detergent 2kg', sku: 'HHC-003', barcode: '8901000014', cat: 'Household & Cleaning', sell: 4800, cost: 3300, unit: 'pack', reorder: 8, targetQty: 19 },
+      { name: 'Vegetable Cooking Oil 2L', sku: 'SNK-001', barcode: '8901000015', cat: 'Snacks & Pantry', sell: 4500, cost: 3200, unit: 'bottle', reorder: 12, targetQty: 24 },
+      { name: 'Salted Potato Crisps 150g', sku: 'SNK-002', barcode: '8901000016', cat: 'Snacks & Pantry', sell: 1100, cost: 650, unit: 'bag', reorder: 18, targetQty: 48 }
     ];
 
     const historicalSalesSpec = [
@@ -346,6 +348,30 @@ function seedIfEmpty(db) {
       'Initialized MarketFlow database with demo supermarket data',
       initTimestamp
     );
+
+    // Seed sample product batches with expiry dates for perishable goods
+    function futureYMD(daysAhead) {
+      const d = new Date();
+      d.setDate(d.getDate() + daysAhead);
+      return d.toISOString().slice(0, 10);
+    }
+
+    const insertBatch = db.prepare(`
+      INSERT INTO product_batches (product_id, batch_number, expiry_date, quantity_remaining, received_at, created_by)
+      VALUES (?, ?, ?, ?, ?, ?)
+    `);
+
+    const batchSeeds = [
+      ['DAI-001', 'B-MLK-01', futureYMD(3), productBySku['DAI-001'].currentQty],
+      ['BAK-001', 'B-BRD-01', futureYMD(5), productBySku['BAK-001'].currentQty],
+      ['DAI-002', 'B-EGG-01', futureYMD(14), productBySku['DAI-002'].currentQty],
+      ['PRO-002', 'B-TOM-01', futureYMD(4), productBySku['PRO-002'].currentQty],
+      ['BEV-002', 'B-JUC-01', futureYMD(30), productBySku['BEV-002'].currentQty]
+    ];
+
+    for (const [sku, batchNum, expDate, qty] of batchSeeds) {
+      insertBatch.run(productBySku[sku].id, batchNum, expDate, qty, initTimestamp, userIds.inventory_officer);
+    }
   });
 }
 
