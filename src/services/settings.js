@@ -5,7 +5,7 @@ function getSettingsMap(db) {
     raw[row.key] = row.value;
   }
   return {
-    store_name: raw.store_name || 'MarketFlow Supermarket',
+    store_name: raw.store_name || 'MarketFlow Store',
     store_address: raw.store_address || '',
     store_phone: raw.store_phone || '',
     currency_symbol: raw.currency_symbol || '₦',

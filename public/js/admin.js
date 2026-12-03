@@ -130,23 +130,16 @@ window.MarketFlow = window.MarketFlow || {};
                     <td>
                       ${u.status === 'active'
                         ? '<span class="badge-status badge-status-success"><i class="bi bi-check-circle"></i> Active</span>'
-                        : (u.status === 'pending'
-                          ? '<span class="badge-status badge-status-warning"><i class="bi bi-hourglass-split"></i> Pending Approval</span>'
-                          : '<span class="badge-status badge-status-muted"><i class="bi bi-slash-circle"></i> Inactive</span>')}
+                        : '<span class="badge-status badge-status-muted"><i class="bi bi-slash-circle"></i> Inactive</span>'}
                     </td>
                     <td style="font-size: 12px;">${MF.formatDateTime(u.created_at)}</td>
                     <td class="text-end text-nowrap">
-                      ${u.status === 'pending' && !lockedAdmin ? `
-                        <button type="button" class="btn btn-sm btn-primary approve-user-btn" data-id="${u.id}" data-name="${MF.escapeHtml(u.full_name)}">
-                          <i class="bi bi-check-lg"></i> Approve
-                        </button>
-                      ` : ''}
                       <button type="button" class="btn btn-sm btn-outline-primary edit-user-btn" data-id="${u.id}" ${lockedAdmin ? 'disabled' : ''}>
                         <i class="bi bi-pencil"></i> Edit
                       </button>
                       ${!isSelf && !lockedAdmin ? `
                         <button type="button" class="btn btn-sm btn-outline-${u.status === 'active' ? 'danger' : 'success'} toggle-user-btn" data-id="${u.id}" data-status="${u.status}" data-name="${MF.escapeHtml(u.full_name)}">
-                          ${u.status === 'active' ? 'Deactivate' : (u.status === 'pending' ? 'Reject' : 'Activate')}
+                          ${u.status === 'active' ? 'Deactivate' : 'Activate'}
                         </button>
                       ` : ''}
                     </td>
@@ -167,21 +160,6 @@ window.MarketFlow = window.MarketFlow || {};
       btn.addEventListener('click', () => {
         const target = users.find((u) => u.id === Number(btn.dataset.id));
         openUserModal(roles, target, () => renderStaffTab(tabBody));
-      });
-    });
-
-    tabBody.querySelectorAll('.approve-user-btn').forEach((btn) => {
-      btn.addEventListener('click', async () => {
-        try {
-          await MF.apiFetch(`/api/users/${btn.dataset.id}`, {
-            method: 'PATCH',
-            body: JSON.stringify({ status: 'active' })
-          });
-          MF.showToast(`Approved "${btn.dataset.name}" — they can now sign in.`);
-          renderStaffTab(tabBody);
-        } catch (err) {
-          MF.showToast(err.message, 'danger');
-        }
       });
     });
 

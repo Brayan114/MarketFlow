@@ -4,7 +4,7 @@ window.MarketFlow = window.MarketFlow || {};
   MF.state = {
     user: null,
     settings: {
-      store_name: 'MarketFlow Supermarket',
+      store_name: 'MarketFlow Store',
       store_address: '',
       store_phone: '',
       currency_symbol: '₦',
@@ -232,7 +232,7 @@ window.MarketFlow = window.MarketFlow || {};
       <div class="receipt-paper">
         ${voidBanner}
         <div class="text-center mb-2">
-          <div class="fw-bold fs-6">${MF.escapeHtml(s.store_name || 'MarketFlow Supermarket')}</div>
+          <div class="fw-bold fs-6">${MF.escapeHtml(s.store_name || 'MarketFlow Store')}</div>
           ${s.store_address ? `<div>${MF.escapeHtml(s.store_address)}</div>` : ''}
           ${s.store_phone ? `<div>Tel: ${MF.escapeHtml(s.store_phone)}</div>` : ''}
         </div>

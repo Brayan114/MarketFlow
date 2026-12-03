@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MarketFlow — Fresh Groceries &amp; Automated Store Operations</title>
+  <title>MarketFlow — Small Store Inventory &amp; POS</title>
   <link rel="stylesheet" href="/vendor/bootstrap-icons/bootstrap-icons.min.css">
   <style>
     :root {
@@ -23,7 +23,7 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
+    html, body { scroll-behavior: smooth; overflow-x: hidden; }
     body {
       font-family: var(--font-body);
       color: var(--ink);
@@ -182,8 +182,19 @@
       .about { grid-template-columns: 1fr; }
       .nav-links { display: none; }
     }
+    @media (max-width: 768px) {
+      .nav-inner { padding: 0 1rem; }
+      .nav-actions .btn { padding: 0.5rem 0.85rem; font-size: 0.8rem; }
+    }
     @media (max-width: 560px) {
       .product-grid { grid-template-columns: 1fr; }
+      .hero { min-height: 68vh; }
+      .hero-content { padding: 6.5rem 1rem 3.2rem; }
+      .hero-actions { flex-direction: column; }
+      .hero-actions .btn { width: 100%; }
+      .section { padding: 3rem 1rem; }
+      .about-card { padding: 1.6rem; }
+      .footer-inner { justify-content: center; text-align: center; }
     }
   </style>
 </head>
@@ -207,10 +218,10 @@
 
   <section class="hero" id="hero">
     <div class="hero-content">
-      <p class="eyebrow eyebrow--light">MARKETFLOW · SUPERMARKET PLATFORM</p>
+      <p class="eyebrow eyebrow--light">MARKETFLOW · SMALL STORE PLATFORM</p>
       <h1>Fresh stock, fast checkout.</h1>
       <p class="hero-sub">
-        Live supermarket catalogue, atomic point-of-sale billing, batch expiry tracking, and role-based inventory control in one unified system.
+        Built for neighborhood shops and small retail stores — live product catalogue, fast point-of-sale billing, batch expiry tracking, and simple inventory control.
       </p>
       <div class="hero-actions">
         <a href="#catalogue" class="btn btn-primary">Browse Store Catalogue</a>
@@ -279,18 +290,18 @@
         Ready to work your shift?
       </h2>
       <p class="section-sub" style="margin-bottom: 1.5rem;">
-        Sign in with your approved staff credentials, or register a new staff account for Manager/Administrator approval.
+        Sign in to your store workspace, or create an account to start managing sales and stock right away.
       </p>
       <div style="display: flex; gap: 0.8rem; flex-wrap: wrap;">
         <a href="/login.html" class="btn btn-primary">Sign In to Workspace</a>
-        <a href="/signup.html" class="btn" style="border: 1.5px solid var(--teal); color: var(--teal);">Request Staff Account</a>
+        <a href="/signup.html" class="btn" style="border: 1.5px solid var(--teal); color: var(--teal);">Create Store Account</a>
       </div>
     </div>
   </section>
 
   <footer class="footer">
     <div class="footer-inner">
-      <div><strong>MarketFlow</strong> — Automated Supermarket Management System</div>
+      <div><strong>MarketFlow</strong> — Small Store Management System</div>
       <div>Year 3 CS · System Analysis &amp; Design</div>
     </div>
   </footer>

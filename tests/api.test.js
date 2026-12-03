@@ -134,6 +134,23 @@ describe('MarketFlow API & Business Logic Tests', () => {
     assert.equal(meAfter.status, 401);
   });
 
+  it('allows anyone to sign up without admin approval and signs them in immediately', async () => {
+    const client = createClient(baseUrl);
+    const regRes = await client.request('POST', '/api/auth/register', {
+      full_name: 'Open Signup User',
+      email: 'open.signup@marketflow.local',
+      password: 'password123',
+      role_name: 'cashier'
+    });
+    assert.equal(regRes.status, 201);
+    assert.equal(regRes.data.user.status, 'active');
+    assert.equal(regRes.data.user.role_name, 'cashier');
+
+    const meRes = await client.request('GET', '/api/auth/me');
+    assert.equal(meRes.status, 200);
+    assert.equal(meRes.data.user.email, 'open.signup@marketflow.local');
+  });
+
   it('blocks deactivated staff accounts from logging in', async () => {
     const admin = createClient(baseUrl);
     const loginAdmin = await admin.login('admin@marketflow.local', 'admin123');

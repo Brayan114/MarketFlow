@@ -1,10 +1,10 @@
-# MarketFlow — Automated Supermarket Management System
+# MarketFlow — Small Store Management & POS System
 
 **Course Context:** Year 3 Computer Science — System Analysis & Design (Live Defence Project)  
 **Working Product Name:** MarketFlow  
 **Architecture:** Classic 3-Tier Web Application (Presentation Tier, Application/Business Logic Tier, Relational Data Tier)
 
-MarketFlow centralises supermarket product catalogue management, supplier stock receiving, inventory adjustments, fast point-of-sale (POS) checkout, receipt generation, sales reporting, and role-based audit logging into a single web application.
+MarketFlow centralises small-store product catalogue management, supplier stock receiving, batch expiry alerts, inventory adjustments, fast point-of-sale (POS) checkout, receipt generation, sales reporting, and role-based audit logging into a single web application.
 
 ---
 

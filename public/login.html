@@ -71,6 +71,12 @@
     input:focus {
       outline: 2px solid var(--teal); outline-offset: 2px; border-color: var(--teal);
     }
+    @media (max-width: 600px) {
+      input { font-size: 16px; }
+    }
+    @media (max-width: 480px) {
+      .login-card { padding: 1.4rem; }
+    }
     button[type="submit"] {
       width: 100%; border: 0; border-radius: 999px;
       padding: 0.9rem 1rem; background: var(--teal); color: var(--white);
@@ -95,7 +101,7 @@
       <div class="brand-mark"><i class="bi bi-cart-check-fill"></i></div>
       <div>
         <h1>MarketFlow</h1>
-        <p>Staff Portal Sign In</p>
+        <p>Store Portal Sign In</p>
       </div>
     </div>
 

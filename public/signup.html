@@ -71,6 +71,12 @@
     input:focus, select:focus {
       outline: 2px solid var(--teal); outline-offset: 2px; border-color: var(--teal);
     }
+    @media (max-width: 600px) {
+      input, select { font-size: 16px; }
+    }
+    @media (max-width: 480px) {
+      .signup-card { padding: 1.4rem; }
+    }
     button[type="submit"] {
       width: 100%; border: 0; border-radius: 999px;
       padding: 0.9rem 1rem; background: var(--teal); color: var(--white);
@@ -94,8 +100,8 @@
     <div class="brand">
       <div class="brand-mark"><i class="bi bi-person-plus-fill"></i></div>
       <div>
-        <h1>Create Staff Account</h1>
-        <p>Requires Manager or Admin approval</p>
+        <h1>Create Store Account</h1>
+        <p>Sign up to start using MarketFlow</p>
       </div>
     </div>
 
@@ -111,11 +117,12 @@
         <input type="email" name="email" placeholder="tunde@marketflow.local" required />
       </label>
       <label>
-        Requested Role
+        Account Role
         <select name="role_name" required>
           <option value="cashier">Cashier (POS &amp; Receipts)</option>
           <option value="inventory_officer">Inventory Officer (Products, Stock &amp; Expiry)</option>
-          <option value="manager">Manager (Reports &amp; Oversight)</option>
+          <option value="manager">Manager / Store Owner (Reports &amp; Oversight)</option>
+          <option value="admin">Administrator (Full Access)</option>
         </select>
       </label>
       <label>
@@ -126,16 +133,26 @@
         Confirm Password
         <input type="password" name="confirmPassword" placeholder="Confirm your password" required minlength="6" />
       </label>
-      <button type="submit" id="signupBtn">Submit Registration</button>
+      <button type="submit" id="signupBtn">Create Account</button>
     </form>
 
     <div class="links">
-      <div>Already approved? <a href="/login.html">Sign In</a></div>
+      <div>Already have an account? <a href="/login.html">Sign In</a></div>
       <div><a href="/">&larr; Back to Storefront</a></div>
     </div>
   </div>
 
   <script>
+    (async () => {
+      try {
+        const res = await fetch('/api/auth/me');
+        if (res.ok) {
+          window.location.replace('/app.html');
+          return;
+        }
+      } catch (_) {}
+    })();
+
     const form = document.getElementById('signupForm');
     const alertBox = document.getElementById('signupAlert');
     const btn = document.getElementById('signupBtn');
@@ -176,15 +193,12 @@
         if (!res.ok) {
           throw new Error(data.error || 'Registration failed');
         }
-        alertBox.textContent = data.message || 'Account created and pending approval.';
-        alertBox.className = 'alert-box success';
-        form.reset();
+        window.location.href = '/app.html';
       } catch (err) {
         alertBox.textContent = err.message;
         alertBox.className = 'alert-box error';
-      } finally {
         btn.disabled = false;
-        btn.textContent = 'Submit Registration';
+        btn.textContent = 'Create Account';
       }
     });
   </script>

@@ -26,10 +26,6 @@ function createAuthRouter(db) {
         return res.status(401).json({ error: 'Invalid email or password' });
       }
 
-      if (row.status === 'pending') {
-        return res.status(403).json({ error: 'Your account is pending approval by a Manager or Administrator.' });
-      }
-
       if (row.status !== 'active') {
         return res.status(403).json({ error: 'Your account has been deactivated. Contact an administrator.' });
       }
@@ -86,7 +82,7 @@ function createAuthRouter(db) {
       if (!email || !email.includes('@')) return res.status(400).json({ error: 'Valid email address is required' });
       if (password.length < 6) return res.status(400).json({ error: 'Password must be at least 6 characters' });
 
-      const allowedSelfRoles = ['cashier', 'inventory_officer', 'manager'];
+      const allowedSelfRoles = ['cashier', 'inventory_officer', 'manager', 'admin'];
       if (!allowedSelfRoles.includes(roleName)) {
         return res.status(400).json({ error: 'Invalid role selected for registration' });
       }
@@ -96,26 +92,37 @@ function createAuthRouter(db) {
         return res.status(409).json({ error: 'An account with this email already exists' });
       }
 
-      const role = db.prepare('SELECT id, display_name FROM roles WHERE name = ?').get(roleName);
+      const role = db.prepare('SELECT id, name, display_name FROM roles WHERE name = ?').get(roleName);
       if (!role) return res.status(400).json({ error: 'Selected role not found' });
 
       const passwordHash = bcrypt.hashSync(password, 10);
       const info = db.prepare(`
         INSERT INTO users (full_name, email, password_hash, role_id, status)
-        VALUES (?, ?, ?, ?, 'pending')
+        VALUES (?, ?, ?, ?, 'active')
       `).run(fullName, email, passwordHash, role.id);
 
       const newId = Number(info.lastInsertRowid);
+      const created = db.prepare(`
+        SELECT u.id, u.full_name, u.email, u.role_id, u.status, u.created_at,
+               r.name AS role_name, r.display_name AS role_display_name
+        FROM users u
+        JOIN roles r ON r.id = u.role_id
+        WHERE u.id = ?
+      `).get(newId);
+
+      req.session.setUser(newId);
+
       logAudit(db, {
         userId: newId,
         action: 'USER_REGISTERED',
         entityType: 'user',
         entityId: newId,
-        details: `${fullName} (${email}) registered as ${role.display_name} (pending approval)`
+        details: `${fullName} (${email}) created an account as ${role.display_name}`
       });
 
       return res.status(201).json({
-        message: 'Account created! A Manager or Administrator must approve your account before you can sign in.'
+        message: 'Account created successfully!',
+        user: toSafeUser(created)
       });
     } catch (err) {
       return next(err);

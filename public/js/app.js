@@ -147,6 +147,8 @@ window.MarketFlow = window.MarketFlow || {};
       document.getElementById('sidebarBackdrop').classList.toggle('show');
     });
     document.getElementById('sidebarBackdrop').addEventListener('click', closeMobileSidebar);
+    const mobileCloseBtn = document.getElementById('mobileSidebarCloseBtn');
+    if (mobileCloseBtn) mobileCloseBtn.addEventListener('click', closeMobileSidebar);
 
     document.getElementById('logoutBtn').addEventListener('click', async () => {
       try {

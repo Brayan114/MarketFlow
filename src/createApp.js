@@ -50,7 +50,7 @@ function createApp(db, expressLib = express) {
       const currencyRow = db.prepare("SELECT value FROM store_settings WHERE key = 'currency_symbol'").get();
       const storeNameRow = db.prepare("SELECT value FROM store_settings WHERE key = 'store_name'").get();
       return res.json({
-        store_name: storeNameRow?.value || 'MarketFlow Supermarket',
+        store_name: storeNameRow?.value || 'MarketFlow Store',
         currency_symbol: currencyRow?.value || '₦',
         products
       });

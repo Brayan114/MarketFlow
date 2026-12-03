@@ -101,13 +101,13 @@ function seedIfEmpty(db) {
 
     const insertSetting = db.prepare('INSERT INTO store_settings (key, value) VALUES (?, ?)');
     const defaultSettings = [
-      ['store_name', 'MarketFlow Supermarket'],
+      ['store_name', 'MarketFlow Store'],
       ['store_address', '14 Commerce Avenue, Main District'],
       ['store_phone', '+234 800 555 0199'],
       ['currency_symbol', '₦'],
       ['tax_enabled', 'true'],
       ['tax_rate', '7.5'],
-      ['receipt_footer', 'Thank you for shopping at MarketFlow!'],
+      ['receipt_footer', 'Thank you for shopping at MarketFlow Store!'],
       ['max_cashier_discount_percent', '10'],
       ['expiry_alert_days', '7'],
       ['alert_recipient_email', 'inventory@marketflow.local']
@@ -345,7 +345,7 @@ function seedIfEmpty(db) {
       'SYSTEM_INITIALIZED',
       'system',
       '1',
-      'Initialized MarketFlow database with demo supermarket data',
+      'Initialized MarketFlow database with demo store data',
       initTimestamp
     );
 
