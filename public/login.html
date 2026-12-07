@@ -19,6 +19,9 @@
     }
 
     * { box-sizing: border-box; }
+    html, body {
+      overflow-x: hidden;
+    }
     body {
       margin: 0;
       min-height: 100vh;
@@ -32,7 +35,8 @@
       padding: 1.5rem;
     }
     .login-card {
-      width: min(94vw, 420px);
+      width: 100%;
+      max-width: 420px;
       background: var(--white);
       padding: 2rem;
       border-radius: 18px;
@@ -75,6 +79,7 @@
       input { font-size: 16px; }
     }
     @media (max-width: 480px) {
+      body { padding: 1rem; }
       .login-card { padding: 1.4rem; }
     }
     button[type="submit"] {

@@ -110,6 +110,7 @@ h1, h2, h3, h4, h5 {
 /* ---------- App Shell ---------- */
 .app-shell {
   display: flex;
+  width: 100%;
   min-height: 100vh;
 }
 
@@ -193,6 +194,7 @@ h1, h2, h3, h4, h5 {
 
 .main-area {
   flex: 1;
+  width: 100%;
   min-width: 0;
   overflow-x: hidden;
   display: flex;
@@ -351,74 +353,6 @@ h1, h2, h3, h4, h5 {
   align-items: start;
 }
 
-@media (max-width: 1080px) {
-  .pos-layout {
-    grid-template-columns: 1fr;
-  }
-  .pos-cart-panel {
-    position: static;
-  }
-}
-
-@media (max-width: 767.98px) {
-  .form-control,
-  .form-select {
-    font-size: 16px;
-  }
-
-  .topbar {
-    padding: 10px 14px;
-    gap: 10px;
-  }
-
-  .workspace-content {
-    padding: 14px;
-  }
-
-  .kpi-value {
-    font-size: 22px;
-  }
-
-  .pos-category-pills,
-  .nav-pills {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    padding-bottom: 4px;
-  }
-
-  .pos-pill,
-  .nav-pills .nav-item,
-  .nav-pills .nav-link {
-    flex-shrink: 0;
-    white-space: nowrap;
-  }
-
-  .pos-product-grid {
-    grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
-    gap: 10px;
-  }
-
-  .table-responsive {
-    -webkit-overflow-scrolling: touch;
-  }
-
-  .table-mf thead th,
-  .table-mf tbody td {
-    padding: 10px;
-    font-size: 13px;
-  }
-
-  .modal-dialog {
-    margin: 0.75rem;
-  }
-
-  .modal-footer {
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-}
-
 .pos-search-input {
   min-height: 48px;
   font-size: 15px;
@@ -565,6 +499,75 @@ h1, h2, h3, h4, h5 {
 .login-shell {
   width: 100%;
   max-width: 460px;
+}
+
+/* ---------- Mobile Responsive Overrides ---------- */
+@media (max-width: 1080px) {
+  .pos-layout {
+    grid-template-columns: 1fr;
+  }
+  .pos-cart-panel {
+    position: static;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .form-control,
+  .form-select {
+    font-size: 16px;
+  }
+
+  .topbar {
+    padding: 10px 14px;
+    gap: 10px;
+  }
+
+  .workspace-content {
+    padding: 14px;
+  }
+
+  .kpi-value {
+    font-size: 22px;
+  }
+
+  .pos-category-pills,
+  .nav-pills {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 4px;
+  }
+
+  .pos-pill,
+  .nav-pills .nav-item,
+  .nav-pills .nav-link {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  .pos-product-grid {
+    grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+    gap: 10px;
+  }
+
+  .table-responsive {
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .table-mf thead th,
+  .table-mf tbody td {
+    padding: 10px;
+    font-size: 13px;
+  }
+
+  .modal-dialog {
+    margin: 0.75rem;
+  }
+
+  .modal-footer {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
 }
 
 /* ---------- Print Rules ---------- */

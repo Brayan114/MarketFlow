@@ -19,6 +19,9 @@
     }
 
     * { box-sizing: border-box; }
+    html, body {
+      overflow-x: hidden;
+    }
     body {
       margin: 0;
       min-height: 100vh;
@@ -32,7 +35,8 @@
       padding: 1.5rem;
     }
     .signup-card {
-      width: min(94vw, 450px);
+      width: 100%;
+      max-width: 450px;
       background: var(--white);
       padding: 2rem;
       border-radius: 18px;
@@ -75,6 +79,7 @@
       input, select { font-size: 16px; }
     }
     @media (max-width: 480px) {
+      body { padding: 1rem; }
       .signup-card { padding: 1.4rem; }
     }
     button[type="submit"] {
